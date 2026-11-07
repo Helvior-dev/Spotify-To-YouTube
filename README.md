@@ -1,54 +1,62 @@
-# Spotify to YouTube Sync 🎵▶️
+# Spotify to YouTube Playlist Sync
 
-A Python utility to automatically transfer tracks from a Spotify playlist to a YouTube / YouTube Music playlist.
+> **Status: Archived and no longer maintained.** This repository is kept for reference. Changes to Spotify, YouTube, or their APIs may prevent the script from working.
 
-## 🚀 Features
-- **Spotify Web API Integration**: Extracts track names and artist details from Spotify playlists via `spotipy`.
-- **YouTube Data API v3**: Searches for matching videos on YouTube and inserts them into a target YouTube playlist.
-- **Progress Preservation**: Maintains a local `progress.json` tracker to allow resuming transfers across sessions without creating duplicates.
-- **Secure Configuration**: Uses environment variables (`.env`) for Client IDs, Secrets, and API paths to prevent secret leaks.
+This Python script reads tracks from a Spotify playlist, searches YouTube for each track, and adds the first search result to a selected YouTube playlist. It does not copy audio files.
 
-## 🛠️ Prerequisites
+## Important behavior
 
-1. **Spotify Developer Application**:
-   - Create an app on [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-   - Set Redirect URI to `http://localhost:8888/callback`.
-2. **Google Cloud Platform Project**:
-   - Enable **YouTube Data API v3** in Google Cloud Console.
-   - Configure OAuth 2.0 Client ID and download the JSON file as `credentials.json`.
+- The script modifies a real YouTube playlist without asking you to confirm each search result. Use a test playlist and verify the matches.
+- It processes up to 50 Spotify playlist items per run and stores a numeric offset in `progress.json`.
+- The saved offset is not associated with a playlist ID. Reusing the progress file with another playlist can skip tracks.
+- The offset advances after an attempt, even if no YouTube result was added.
 
-## 🛠️ Installation & Setup
+## Requirements
 
-1. **Navigate to project directory**:
-   ```bash
-   cd "Spotify to YouTube"
-   ```
+- Python 3.8 or newer
+- A Spotify Developer app
+- A Google Cloud project with YouTube Data API v3 enabled
+- OAuth 2.0 client credentials for YouTube
 
-2. **Create & activate virtual environment**:
-   - **Windows (PowerShell)**:
-     ```powershell
-     python -m venv venv
-     .\venv\Scripts\Activate.ps1
-     ```
-   - **Linux / macOS**:
-     ```bash
-     python3 -m venv venv
-     source venv/bin/activate
-     ```
+## Setup
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+Clone the repository and enter its directory:
 
-4. **Configure environment variables**:
-   - Copy `.env.example` to `.env`:
-     ```bash
-     cp .env.example .env
-     ```
-   - Fill in your `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`.
+```bash
+git clone https://github.com/Helvior-dev/Spotify-To-YouTube.git
+cd Spotify-To-YouTube
+```
 
-5. **Run**:
-   ```bash
-   python main.py
-   ```
+Create and activate a virtual environment, then install dependencies:
+
+- Windows PowerShell:
+
+  ```powershell
+  python -m venv venv
+  .\venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  ```
+
+- Linux or macOS:
+
+  ```bash
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install -r requirements.txt
+  ```
+
+## Configure credentials
+
+1. Create a Spotify app and register the redirect URI `http://localhost:8888/callback`.
+2. Enable YouTube Data API v3 in Google Cloud and create an OAuth client for a desktop application. Save its JSON file in the project folder, or set `YOUTUBE_CREDENTIALS_FILE` to its path.
+3. Copy `.env.example` to `.env` and set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Playlist IDs are optional because the script prompts for them when they are blank.
+
+Keep `.env`, the YouTube credentials JSON, `token_youtube.pkl`, and `progress.json` private. The default credential filename and local state files are ignored by Git. If you use a custom credentials filename, add it to `.gitignore` before committing.
+
+## Run
+
+```bash
+python main.py
+```
+
+The first run opens browser-based authorization. The YouTube OAuth token and progress offset are stored locally for later runs.
